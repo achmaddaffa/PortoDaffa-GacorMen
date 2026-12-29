@@ -1,13 +1,16 @@
 import React, { useRef, useState } from 'react';
 import { Head, useForm } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
-import { Save, UserCheck, GraduationCap, MapPin, Mail, Phone, Link2, Target, Briefcase, Upload, Trash2, ImageIcon } from 'lucide-react';
+import { Save, UserCheck, GraduationCap, MapPin, Mail, Phone, Link2, Target, Briefcase, Upload, Trash2, ImageIcon, FileText, ExternalLink } from 'lucide-react';
 
 export default function ProfileSetting({ profile }) {
     const fileInput = useRef(null);
     const [preview, setPreview] = useState(profile?.avatar_src || null);
     const [removeAvatar, setRemoveAvatar] = useState(false);
     const [dragging, setDragging] = useState(false);
+    const cvInput = useRef(null);
+    const [draggingCv, setDraggingCv] = useState(false);
+    const hasUploadedCv = Boolean(profile?.resume_path);
 
     const { data, setData, post, processing, errors, progress } = useForm({
         full_name: profile?.full_name || '',
@@ -29,6 +32,8 @@ export default function ProfileSetting({ profile }) {
         hero_badge: profile?.hero_badge || '',
         avatar: null,
         remove_avatar: false,
+        cv: null,
+        remove_cv: false,
     });
 
     const pickFile = (file) => {
@@ -47,9 +52,38 @@ export default function ProfileSetting({ profile }) {
         if (fileInput.current) fileInput.current.value = '';
     };
 
+    const pickCv = (file) => {
+        if (!file) return;
+        setData((current) => ({ ...current, cv: file, remove_cv: false }));
+    };
+
+    const resetCvInput = () => {
+        if (cvInput.current) cvInput.current.value = '';
+    };
+
+    const clearCv = () => {
+        setData((current) => ({ ...current, cv: null, remove_cv: !current.cv }));
+        resetCvInput();
+    };
+
+    let cvStatus = 'Memakai CV bawaan website.';
+    if (data.cv) {
+        cvStatus = `Siap diunggah: ${data.cv.name} (${(data.cv.size / 1024 / 1024).toFixed(2)} MB)`;
+    } else if (data.remove_cv) {
+        cvStatus = 'CV unggahan akan dihapus dan diganti CV bawaan setelah disimpan.';
+    } else if (hasUploadedCv) {
+        cvStatus = 'Memakai CV hasil unggahan.';
+    }
+
     const handleSubmit = (e) => {
         e.preventDefault();
-        post('/admin/profile-setting', { forceFormData: true });
+        post('/admin/profile-setting', {
+            forceFormData: true,
+            onSuccess: () => {
+                setData((current) => ({ ...current, cv: null, remove_cv: false }));
+                resetCvInput();
+            },
+        });
     };
 
     return (
@@ -190,6 +224,70 @@ export default function ProfileSetting({ profile }) {
                                 className="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-slate-700 text-slate-100 text-sm focus:border-cyan-500 focus:ring-1 focus:ring-cyan-500 outline-none"
                             />
                             {errors.bio_summary && <p className="text-xs text-rose-400 mt-1">{errors.bio_summary}</p>}
+                        </div>
+                    </div>
+
+                    {/* CV — upload PDF */}
+                    <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 space-y-5">
+                        <div className="flex items-center space-x-2 text-cyan-400 font-semibold text-sm pb-2 border-b border-slate-800">
+                            <FileText className="w-4 h-4" />
+                            <span>Dokumen CV (PDF)</span>
+                        </div>
+
+                        <div
+                            className={`p-4 rounded-2xl bg-slate-950 border transition space-y-2 ${draggingCv ? 'border-cyan-400/70 bg-cyan-500/5' : 'border-slate-700'}`}
+                            onDragOver={(e) => { e.preventDefault(); setDraggingCv(true); }}
+                            onDragLeave={() => setDraggingCv(false)}
+                            onDrop={(e) => {
+                                e.preventDefault();
+                                setDraggingCv(false);
+                                pickCv(e.dataTransfer.files?.[0]);
+                            }}
+                        >
+                            <p className="text-xs text-slate-200 break-all">{cvStatus}</p>
+                            <input
+                                ref={cvInput}
+                                type="file"
+                                accept="application/pdf"
+                                onChange={(e) => pickCv(e.target.files?.[0])}
+                                className="hidden"
+                                id="cv-file"
+                            />
+                            <div className="flex flex-wrap items-center gap-2">
+                                <button
+                                    type="button"
+                                    onClick={() => cvInput.current?.click()}
+                                    className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold flex items-center gap-2 border border-slate-600 transition"
+                                >
+                                    <Upload className="w-3.5 h-3.5" />
+                                    <span>{hasUploadedCv || data.cv ? 'Ganti CV' : 'Unggah CV'}</span>
+                                </button>
+
+                                <a
+                                    href="/cv/file"
+                                    target="_blank"
+                                    rel="noreferrer"
+                                    className="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-100 text-xs font-semibold flex items-center gap-2 border border-slate-600 transition"
+                                >
+                                    <ExternalLink className="w-3.5 h-3.5" />
+                                    <span>Lihat CV Aktif</span>
+                                </a>
+
+                                {(data.cv || (hasUploadedCv && !data.remove_cv)) && (
+                                    <button
+                                        type="button"
+                                        onClick={clearCv}
+                                        className="px-4 py-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-300 text-xs font-semibold flex items-center gap-2 border border-rose-500/30 transition"
+                                    >
+                                        <Trash2 className="w-3.5 h-3.5" />
+                                        <span>{data.cv ? 'Batal' : 'Hapus'}</span>
+                                    </button>
+                                )}
+                            </div>
+                            <p className="text-[11px] text-slate-400 leading-relaxed">
+                                Tarik & lepas PDF ke sini, atau klik tombol unggah. Maks 5 MB. Perubahan berlaku setelah profil disimpan.
+                            </p>
+                            {errors.cv && <p className="text-xs text-rose-400">{errors.cv}</p>}
                         </div>
                     </div>
 

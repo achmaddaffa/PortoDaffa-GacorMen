@@ -14,6 +14,8 @@ class ProfileSettingController extends Controller
 
     private const DIR = 'avatars';
 
+    private const CV_DIR = 'cv';
+
     public function edit()
     {
         $profile = Profile::firstOrCreate(['id' => 1]);
@@ -44,13 +46,13 @@ class ProfileSettingController extends Controller
             'linkedin_url' => 'nullable|url|max:255',
             'github_url' => 'nullable|url|max:255',
             'drive_portfolio_url' => 'nullable|url|max:255',
-            'resume_path' => 'nullable|string|max:255',
             'avatar_url' => 'nullable|string|max:500',
             'avatar' => 'nullable|image|mimes:jpg,jpeg,png,webp|max:4096',
+            'cv' => 'nullable|file|mimes:pdf|max:5120',
             'hero_badge' => 'nullable|string|max:100',
         ]);
 
-        unset($validated['avatar']);
+        unset($validated['avatar'], $validated['cv']);
 
         if ($request->hasFile('avatar')) {
             $this->deleteAvatarFile($profile);
@@ -63,6 +65,15 @@ class ProfileSettingController extends Controller
             $validated['avatar_path'] = null;
         }
 
+        if ($request->hasFile('cv')) {
+            $this->deleteCvFile($profile);
+
+            $validated['resume_path'] = $request->file('cv')->store(self::CV_DIR, self::DISK);
+        } elseif ($request->boolean('remove_cv')) {
+            $this->deleteCvFile($profile);
+            $validated['resume_path'] = null;
+        }
+
         $profile->update($validated);
 
         return back()->with('success', 'Profil portfolio berhasil diperbarui!');
@@ -72,6 +83,13 @@ class ProfileSettingController extends Controller
     {
         if (! empty($profile->avatar_path) && Storage::disk(self::DISK)->exists($profile->avatar_path)) {
             Storage::disk(self::DISK)->delete($profile->avatar_path);
+        }
+    }
+
+    private function deleteCvFile(Profile $profile): void
+    {
+        if (! empty($profile->resume_path)) {
+            Storage::disk(self::DISK)->delete($profile->resume_path);
         }
     }
 }

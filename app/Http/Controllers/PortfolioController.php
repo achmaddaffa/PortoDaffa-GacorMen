@@ -13,6 +13,8 @@ use Inertia\Inertia;
 
 class PortfolioController extends Controller
 {
+    private const DEFAULT_CV = 'dokumen/CV-Achmad-Daffa-Ihtifazuddin.pdf';
+
     public function index()
     {
         $profile = Profile::first();
@@ -81,6 +83,29 @@ class PortfolioController extends Controller
             'Content-Type' => mime_content_type($path) ?: 'image/jpeg',
             'Content-Disposition' => ($download === 'download' ? 'attachment' : 'inline').'; filename="'.$name.'"',
             'Cache-Control' => 'public, max-age=86400',
+        ]);
+    }
+
+    /**
+     * CV hasil upload admin; PDF bawaan di public/dokumen jadi fallback.
+     */
+    public function cvFile(?string $download = null)
+    {
+        $profile = Profile::first();
+        $disk = Storage::disk('local');
+
+        $path = ! empty($profile?->resume_path) && $disk->exists($profile->resume_path)
+            ? $disk->path($profile->resume_path)
+            : public_path(self::DEFAULT_CV);
+
+        abort_unless(is_file($path), 404);
+
+        $name = 'CV-'.str()->slug($profile?->full_name ?: 'Achmad Daffa Ihtifazuddin').'.pdf';
+
+        return response()->file($path, [
+            'Content-Type' => 'application/pdf',
+            'Content-Disposition' => ($download === 'download' ? 'attachment' : 'inline').'; filename="'.$name.'"',
+            'Cache-Control' => 'no-cache',
         ]);
     }
 

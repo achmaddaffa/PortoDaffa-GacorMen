@@ -842,8 +842,8 @@ export default function Home({ profile, projects = [], skills = [], experiences 
                             <div className="flex items-center space-x-2">
                                 {/* Download PDF CV Button */}
                                 <a
-                                    href="/dokumen/CV-Achmad-Daffa-Ihtifazuddin.pdf"
-                                    download="CV-Achmad-Daffa-Ihtifazuddin.pdf"
+                                    href="/cv/file/download"
+                                    download
                                     className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs uppercase tracking-wider transition flex items-center space-x-1.5 shadow-lg shadow-indigo-600/25"
                                 >
                                     <Download className="w-4 h-4" />
@@ -861,7 +861,7 @@ export default function Home({ profile, projects = [], skills = [], experiences 
 
                                 {/* Open in New Tab */}
                                 <a
-                                    href="/dokumen/CV-Achmad-Daffa-Ihtifazuddin.pdf"
+                                    href="/cv/file"
                                     target="_blank"
                                     rel="noreferrer"
                                     className="p-2 rounded-xl bg-[#131B2E] text-slate-300 hover:text-white border border-slate-700 transition"
@@ -885,7 +885,7 @@ export default function Home({ profile, projects = [], skills = [], experiences 
                         {cvTab === 'pdf' ? (
                             <div className="flex-1 min-h-0 p-2 sm:p-3 bg-[#07090E] flex flex-col overflow-hidden">
                                 <iframe
-                                    src="/dokumen/CV-Achmad-Daffa-Ihtifazuddin.pdf#toolbar=1&view=FitH"
+                                    src="/cv/file#toolbar=1&view=FitH"
                                     title="CV Achmad Daffa Ihtifazuddin PDF Preview"
                                     className="w-full h-full flex-1 rounded-2xl border border-slate-800 bg-[#090D17]"
                                 />
@@ -1144,8 +1144,8 @@ export default function Home({ profile, projects = [], skills = [], experiences 
 
                             <div className="flex items-center space-x-3 ml-auto sm:ml-0">
                                 <a
-                                    href="/dokumen/CV-Achmad-Daffa-Ihtifazuddin.pdf"
-                                    download="CV-Achmad-Daffa-Ihtifazuddin.pdf"
+                                    href="/cv/file/download"
+                                    download
                                     className="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-xs uppercase tracking-wider transition shadow-lg shadow-indigo-600/25 flex items-center space-x-2"
                                 >
                                     <Download className="w-4 h-4" />

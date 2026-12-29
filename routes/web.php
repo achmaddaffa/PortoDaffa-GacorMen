@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Route;
 */
 Route::get('/', [PortfolioController::class, 'index'])->name('portfolio.home');
 Route::get('/cv', [PortfolioController::class, 'cv'])->name('portfolio.cv');
+Route::get('/cv/file/{download?}', [PortfolioController::class, 'cvFile'])->where('download', 'download')->name('portfolio.cv-file');
 Route::get('/projects/{project:slug}', [PortfolioController::class, 'project'])->name('portfolio.project');
 Route::get('/avatar/{download?}', [PortfolioController::class, 'avatar'])->name('portfolio.avatar');
 Route::get('/projects/{project}/image/{download?}', [PortfolioController::class, 'projectImage'])->name('portfolio.project-image');
