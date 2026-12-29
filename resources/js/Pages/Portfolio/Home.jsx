@@ -803,7 +803,7 @@ export default function Home({ profile, projects = [], skills = [], experiences 
 
             {/* CURRICULUM VITAE PREVIEW & PDF DOWNLOAD MODAL */}
             {isCvModalOpen && (
-                <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 md:p-6">
+                <div className="fixed inset-0 z-50 bg-black/95 flex items-center justify-center p-2 sm:p-4 md:p-6">
                     <div className="relative w-full max-w-6xl xl:max-w-7xl h-[92vh] max-h-[95vh] bg-[#090D17] border border-slate-700/80 rounded-3xl shadow-2xl flex flex-col overflow-hidden my-auto">
                         {/* Top Sticky Header */}
                         <div className="px-5 py-3.5 border-b border-slate-800 bg-[#0D121F] flex flex-wrap items-center justify-between gap-3 sticky top-0 z-10 shrink-0">
@@ -889,8 +889,11 @@ export default function Home({ profile, projects = [], skills = [], experiences 
                                 <iframe
                                     src="/cv/file#toolbar=1&view=FitH"
                                     title="CV Achmad Daffa Ihtifazuddin PDF Preview"
-                                    className="w-full h-full flex-1 rounded-2xl border border-slate-800 bg-[#090D17]"
+                                    className="w-full h-full flex-1 bg-[#090D17]"
                                 />
+                                <a href="/cv/file" target="_blank" rel="noreferrer" className="mt-2 shrink-0 text-center text-xs text-indigo-300 underline">
+                                    PDF tidak tampil? Buka di tab baru
+                                </a>
                             </div>
                         ) : (
                             <div className="flex-1 min-h-0 overflow-y-auto p-6 sm:p-8 space-y-8 bg-[#090D17] text-slate-200">
