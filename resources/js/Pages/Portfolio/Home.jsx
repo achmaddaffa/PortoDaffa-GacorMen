@@ -91,6 +91,10 @@ export default function Home({ profile, projects = [], skills = [], experiences 
         return () => observer.disconnect();
     }, []);
 
+    // Di layar kecil bio dan riwayat diringkas, bisa dibuka penuh.
+    const [showFullBio, setShowFullBio] = useState(false);
+    const [showAllExperiences, setShowAllExperiences] = useState(false);
+
     const showPhoto = Boolean(profile?.avatar_src) && !photoBroken;
     const nameParts = (profile?.full_name || 'Achmad Daffa Ihtifazuddin').split(' ');
     const lastName = nameParts.length > 1 ? nameParts.pop() : '';
@@ -195,17 +199,11 @@ export default function Home({ profile, projects = [], skills = [], experiences 
             </header>
 
             {/* HERO SECTION */}
-            <section className="relative px-6 pt-12 pb-16 md:pt-20">
-                <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-                    <div className={`space-y-7 ${showPhoto ? 'lg:col-span-7' : 'lg:col-span-12'}`}>
-                        {profile?.location && (
-                            <p className="rise inline-flex items-center gap-2 rounded-full border border-slate-800 bg-[#0D121F] px-4 py-1.5 text-xs text-slate-300">
-                                <MapPin className="w-3.5 h-3.5 text-indigo-400" />
-                                {profile.location}
-                            </p>
-                        )}
+            <section className="relative px-5 md:px-6 pt-12 max-md:pt-5 pb-16 max-md:pb-10 md:pt-20">
+                <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 max-md:gap-6 items-center">
+                    <div className={`space-y-7 max-md:space-y-4 ${showPhoto ? 'lg:col-span-7' : 'lg:col-span-12'}`}>
 
-                        <h1 className="rise rise-1 text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.05] text-white">
+                        <h1 className="rise rise-1 text-4xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.05] text-white">
                             {nameParts.join(' ')}{' '}
                             <span className="bg-gradient-to-r from-indigo-400 to-cyan-300 bg-clip-text text-transparent">{lastName}</span>
                         </h1>
@@ -214,26 +212,37 @@ export default function Home({ profile, projects = [], skills = [], experiences 
                             {profile?.headline || 'Mechanical Engineering Student | Piping Engineering Enthusiast'}
                         </p>
 
-                        <p className="rise rise-2 max-w-2xl text-base leading-relaxed text-slate-400">
-                            {profile?.bio_summary}
-                        </p>
+                        <div className="rise rise-2 max-w-2xl">
+                            <p id="hero-bio" className={`text-base leading-relaxed text-slate-400 ${showFullBio ? '' : 'max-md:line-clamp-3'}`}>
+                                {profile?.bio_summary}
+                            </p>
+                            <button
+                                type="button"
+                                onClick={() => setShowFullBio(!showFullBio)}
+                                aria-expanded={showFullBio}
+                                aria-controls="hero-bio"
+                                className="md:hidden py-2 text-sm font-semibold text-indigo-300"
+                            >
+                                {showFullBio ? 'Ringkas' : 'Selengkapnya'}
+                            </button>
+                        </div>
 
-                        <div className="rise rise-3 flex flex-wrap items-center gap-3">
+                        <div className="rise rise-3 flex flex-wrap items-center gap-3 max-md:grid max-md:grid-cols-2">
                             <a
                                 href="#projects"
-                                className="group inline-flex items-center gap-2 rounded-full bg-indigo-600 px-7 py-3.5 text-sm font-bold text-white shadow-xl shadow-indigo-600/30 transition hover:-translate-y-0.5 hover:bg-indigo-500"
+                                className="group inline-flex items-center justify-center gap-2 rounded-full bg-indigo-600 px-7 max-md:px-3 py-3.5 text-sm font-bold text-white shadow-xl shadow-indigo-600/30 transition hover:-translate-y-0.5 hover:bg-indigo-500"
                             >
                                 Lihat Proyek
                                 <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                             </a>
                             <button
                                 onClick={() => setIsCvModalOpen(true)}
-                                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-slate-700 px-7 py-3.5 text-sm font-semibold text-slate-200 transition hover:-translate-y-0.5 hover:border-indigo-400"
+                                className="inline-flex cursor-pointer items-center justify-center gap-2 rounded-full border border-slate-700 px-7 max-md:px-3 py-3.5 text-sm font-semibold text-slate-200 transition hover:-translate-y-0.5 hover:border-indigo-400"
                             >
                                 <FileText className="w-4 h-4" />
                                 Lihat CV
                             </button>
-                            <a href="#contact" className="inline-flex items-center gap-2 px-3 py-3.5 text-sm font-medium text-slate-400 transition hover:text-white">
+                            <a href="#contact" className="inline-flex items-center justify-center gap-2 px-3 py-3.5 max-md:col-span-2 max-md:py-2 text-sm font-medium text-slate-400 transition hover:text-white">
                                 <Mail className="w-4 h-4" />
                                 Kontak
                             </a>
@@ -241,14 +250,14 @@ export default function Home({ profile, projects = [], skills = [], experiences 
                     </div>
 
                     {showPhoto && (
-                        <div className="rise rise-2 lg:col-span-5 relative w-full max-w-sm mx-auto lg:mr-0">
+                        <div className="rise rise-2 lg:col-span-5 relative w-full max-w-sm mx-auto lg:mr-0 max-md:order-first">
                             <div className="absolute inset-0 translate-x-4 translate-y-4 rounded-[2rem] border border-indigo-500/40" aria-hidden="true"></div>
                             <div className="absolute -inset-6 rounded-full bg-indigo-600/20 blur-3xl" aria-hidden="true"></div>
-                            <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-slate-700 bg-[#07090E]">
+                            <div className="relative aspect-[4/5] max-md:aspect-square overflow-hidden rounded-[2rem] border border-slate-700 bg-[#07090E]">
                                 <img
                                     src={profile.avatar_src}
                                     alt={`Foto profil ${profile?.full_name || 'Achmad Daffa'}`}
-                                    className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 hover:scale-105"
+                                    className="absolute inset-0 w-full h-full object-cover object-center max-md:object-[center_30%] transition-transform duration-700 hover:scale-105"
                                     loading="eager"
                                     onError={() => setPhotoBroken(true)}
                                 />
@@ -258,7 +267,7 @@ export default function Home({ profile, projects = [], skills = [], experiences 
                 </div>
 
                 {skills.length > 0 && (
-                    <div className="marquee max-w-7xl mx-auto mt-16 border-y border-slate-800/80 py-4" aria-hidden="true">
+                    <div className="marquee max-w-7xl mx-auto mt-16 max-md:mt-8 border-y border-slate-800/80 py-4" aria-hidden="true">
                         <div className="marquee-track">
                             {[0, 1].map((copy) => (
                                 <ul key={copy} className="flex shrink-0 items-center gap-10 pr-10">
@@ -279,7 +288,7 @@ export default function Home({ profile, projects = [], skills = [], experiences 
                         ['FEA Analysis', `${skills.filter(s => s.category === 'Analysis & Simulation').length || 3}+ FEA`, 'ANSYS & Abaqus'],
                         ['UGM', 'IPK 3.32 / 4.00', 'Target: Oil & Gas'],
                     ].map(([label, value, note]) => (
-                        <div key={label} className="bg-[#0D121F] p-5">
+                        <div key={label} className={`bg-[#0D121F] p-5 max-md:p-4 ${label === 'Fokus' || label === 'UGM' ? 'max-md:col-span-2' : ''}`}>
                             <dt className="text-xs text-slate-400">{label}</dt>
                             <dd className="mt-1 text-lg font-bold text-white">{value}</dd>
                             <dd className="text-xs text-slate-500">{note}</dd>
@@ -289,10 +298,10 @@ export default function Home({ profile, projects = [], skills = [], experiences 
             </section>
 
             {/* ABOUT ME SECTION */}
-            <section id="about" className="py-20 px-6 border-t border-slate-800/80 bg-[#080B14]/60 relative">
-                <div className="max-w-7xl mx-auto space-y-12">
+            <section id="about" className="py-20 max-md:py-12 px-5 md:px-6 border-t border-slate-800/80 bg-[#080B14]/60 relative">
+                <div className="max-w-7xl mx-auto space-y-12 max-md:space-y-7">
                     <div className="text-center space-y-3 max-w-2xl mx-auto">
-                        <span className="text-xs font-mono font-bold uppercase tracking-wider text-indigo-400 bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-500/20">
+                        <span className="max-md:hidden text-xs font-mono font-bold uppercase tracking-wider text-indigo-400 bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-500/20">
                             About Me
                         </span>
                         <h2 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
@@ -338,11 +347,11 @@ export default function Home({ profile, projects = [], skills = [], experiences 
             </section>
 
             {/* TECHNICAL SKILLS MATRIX */}
-            <section id="skills" className="py-20 px-6 border-t border-slate-800/80 bg-[#07090E]">
-                <div className="max-w-7xl mx-auto space-y-12">
+            <section id="skills" className="py-20 max-md:py-12 px-5 md:px-6 border-t border-slate-800/80 bg-[#07090E]">
+                <div className="max-w-7xl mx-auto space-y-12 max-md:space-y-7">
                     <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                         <div className="space-y-3">
-                            <span className="text-xs font-mono font-bold uppercase tracking-wider text-indigo-400 bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-500/20">
+                            <span className="max-md:hidden text-xs font-mono font-bold uppercase tracking-wider text-indigo-400 bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-500/20">
                                 Engineering Capabilities
                             </span>
                             <h2 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
@@ -354,7 +363,7 @@ export default function Home({ profile, projects = [], skills = [], experiences 
                         </div>
 
                         {/* Skill Category Pills */}
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-wrap gap-2 max-md:flex-nowrap max-md:overflow-x-auto max-md:-mx-5 max-md:px-5 max-md:pb-1 max-md:[&>button]:shrink-0 max-md:[&>button]:py-2.5">
                             {skillCategories.map((cat) => (
                                 <button
                                     key={cat}
@@ -372,15 +381,15 @@ export default function Home({ profile, projects = [], skills = [], experiences 
                     </div>
 
                     {/* Skills Grid */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 max-md:gap-2">
                         {filteredSkills.map((skill) => (
                             <div
                                 key={skill.id}
-                                className="p-5 rounded-2xl bg-[#0D121F]/80 border border-slate-800 hover:border-indigo-500/40 transition space-y-3 group"
+                                className="p-5 max-md:px-4 max-md:py-3 rounded-2xl max-md:rounded-xl bg-[#0D121F]/80 border border-slate-800 hover:border-indigo-500/40 transition space-y-3 max-md:space-y-2 group"
                             >
                                 <div className="flex items-center justify-between">
                                     <div className="space-y-0.5">
-                                        <span className="text-[10px] font-mono uppercase text-indigo-400 font-semibold">{skill.category}</span>
+                                        <span className="max-md:hidden text-[10px] font-mono uppercase text-indigo-400 font-semibold">{skill.category}</span>
                                         <h3 className="text-base font-bold text-white group-hover:text-indigo-300 transition">{skill.name}</h3>
                                     </div>
                                     <span className="text-sm font-mono font-bold text-indigo-400 bg-indigo-500/10 px-2.5 py-1 rounded-lg border border-indigo-500/20">
@@ -397,7 +406,7 @@ export default function Home({ profile, projects = [], skills = [], experiences 
                                 </div>
 
                                 {skill.description && (
-                                    <p className="text-xs text-slate-400 leading-relaxed pt-1">
+                                    <p className="max-md:hidden text-xs text-slate-400 leading-relaxed pt-1">
                                         {skill.description}
                                     </p>
                                 )}
@@ -408,11 +417,11 @@ export default function Home({ profile, projects = [], skills = [], experiences 
             </section>
 
             {/* ENGINEERING PROJECTS & CASE STUDIES */}
-            <section id="projects" className="py-20 px-6 border-t border-slate-800/80 bg-[#080B14]/80">
-                <div className="max-w-7xl mx-auto space-y-12">
+            <section id="projects" className="py-20 max-md:py-12 px-5 md:px-6 border-t border-slate-800/80 bg-[#080B14]/80">
+                <div className="max-w-7xl mx-auto space-y-12 max-md:space-y-7">
                     <div className="flex flex-col md:flex-row md:items-end justify-between gap-6">
                         <div className="space-y-3">
-                            <span className="text-xs font-mono font-bold uppercase tracking-wider text-indigo-400 bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-500/20">
+                            <span className="max-md:hidden text-xs font-mono font-bold uppercase tracking-wider text-indigo-400 bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-500/20">
                                 Portfolio Showcase
                             </span>
                             <h2 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
@@ -424,7 +433,7 @@ export default function Home({ profile, projects = [], skills = [], experiences 
                         </div>
 
                         {/* Project Category Filter */}
-                        <div className="flex flex-wrap gap-2">
+                        <div className="flex flex-wrap gap-2 max-md:flex-nowrap max-md:overflow-x-auto max-md:-mx-5 max-md:px-5 max-md:pb-1 max-md:[&>button]:shrink-0 max-md:[&>button]:py-2.5">
                             {projectCategories.map((cat) => (
                                 <button
                                     key={cat}
@@ -442,11 +451,11 @@ export default function Home({ profile, projects = [], skills = [], experiences 
                     </div>
 
                     {/* Projects Grid */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+                    <div key={selectedCategory} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 max-md:flex max-md:gap-4 max-md:overflow-x-auto max-md:snap-x max-md:snap-mandatory max-md:-mx-5 max-md:px-5 max-md:scroll-px-5 max-md:pb-3">
                         {filteredProjects.map((project) => (
                             <div
                                 key={project.id}
-                                className="rounded-3xl glass-card border border-slate-800/90 hover:border-indigo-500/50 transition-all flex flex-col justify-between overflow-hidden group shadow-xl hover:shadow-indigo-500/5"
+                                className="max-md:w-[85%] max-md:shrink-0 max-md:snap-start rounded-3xl max-md:rounded-2xl glass-card border border-slate-800/90 hover:border-indigo-500/50 transition-all flex flex-col justify-between overflow-hidden group shadow-xl hover:shadow-indigo-500/5"
                             >
                                 <div>
                                     {/* Project Image */}
@@ -551,10 +560,10 @@ export default function Home({ profile, projects = [], skills = [], experiences 
             </section>
 
             {/* EDUCATION & JOURNEY */}
-            <section id="education" className="py-20 px-6 border-t border-slate-800/80 bg-[#07090E]">
+            <section id="education" className="py-20 max-md:py-12 px-5 md:px-6 border-t border-slate-800/80 bg-[#07090E]">
                 <div className="max-w-5xl mx-auto space-y-12">
                     <div className="text-center space-y-3">
-                        <span className="text-xs font-mono font-bold uppercase tracking-wider text-indigo-400 bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-500/20">
+                        <span className="max-md:hidden text-xs font-mono font-bold uppercase tracking-wider text-indigo-400 bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-500/20">
                             Academic & Experience
                         </span>
                         <h2 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
@@ -566,8 +575,8 @@ export default function Home({ profile, projects = [], skills = [], experiences 
                     </div>
 
                     <div className="relative pl-6 md:pl-8 border-l border-slate-800 space-y-8">
-                        {experiences.map((exp) => (
-                            <div key={exp.id} className="relative group">
+                        {experiences.map((exp, index) => (
+                            <div key={exp.id} className={`relative group ${!showAllExperiences && index >= 4 ? 'max-md:hidden' : ''}`}>
                                 {/* Dot on timeline */}
                                 <div className="absolute -left-[31px] md:-left-[39px] top-1.5 w-4 h-4 rounded-full bg-indigo-500 ring-4 ring-[#07090E] group-hover:scale-125 transition-transform"></div>
 
@@ -591,14 +600,24 @@ export default function Home({ profile, projects = [], skills = [], experiences 
                             </div>
                         ))}
                     </div>
+                    {experiences.length > 4 && (
+                        <button
+                            type="button"
+                            onClick={() => setShowAllExperiences(!showAllExperiences)}
+                            aria-expanded={showAllExperiences}
+                            className="md:hidden w-full rounded-full border border-slate-700 py-3 text-sm font-semibold text-slate-200"
+                        >
+                            {showAllExperiences ? 'Tampilkan lebih sedikit' : `Lihat semua riwayat (${experiences.length})`}
+                        </button>
+                    )}
                 </div>
             </section>
 
             {/* GOALS & ASPIRATIONS */}
-            <section id="goals" className="py-20 px-6 border-t border-slate-800/80 bg-[#080B14]/80 relative">
+            <section id="goals" className="py-20 max-md:py-12 px-5 md:px-6 border-t border-slate-800/80 bg-[#080B14]/80 relative">
                 <div className="max-w-5xl mx-auto space-y-12">
                     <div className="text-center space-y-3">
-                        <span className="text-xs font-mono font-bold uppercase tracking-wider text-indigo-400 bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-500/20">
+                        <span className="max-md:hidden text-xs font-mono font-bold uppercase tracking-wider text-indigo-400 bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-500/20">
                             Vision & Purpose
                         </span>
                         <h2 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
@@ -634,10 +653,10 @@ export default function Home({ profile, projects = [], skills = [], experiences 
             </section>
 
             {/* CONTACT & RECRUITER INQUIRIES */}
-            <section id="contact" className="py-20 px-6 border-t border-slate-800/80 bg-[#07090E] relative">
-                <div className="max-w-7xl mx-auto space-y-12">
+            <section id="contact" className="py-20 max-md:py-12 px-5 md:px-6 border-t border-slate-800/80 bg-[#07090E] relative">
+                <div className="max-w-7xl mx-auto space-y-12 max-md:space-y-7">
                     <div className="text-center space-y-3 max-w-2xl mx-auto">
-                        <span className="text-xs font-mono font-bold uppercase tracking-wider text-indigo-400 bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-500/20">
+                        <span className="max-md:hidden text-xs font-mono font-bold uppercase tracking-wider text-indigo-400 bg-indigo-500/10 px-3 py-1 rounded-full border border-indigo-500/20">
                             Get In Touch
                         </span>
                         <h2 className="text-3xl md:text-4xl font-extrabold text-white tracking-tight">
