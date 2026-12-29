@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Head, Link, useForm, usePage } from '@inertiajs/react';
 import { 
     ArrowRight, 
@@ -55,6 +55,46 @@ export default function Home({ profile, projects = [], skills = [], experiences 
         message: '',
     });
 
+    // Splash hanya sekali per sesi, dilewati bila pengguna mematikan animasi.
+    const [splash, setSplash] = useState(
+        () => !sessionStorage.getItem('splash-seen') && !window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+    );
+
+    useEffect(() => {
+        if (!splash) return undefined;
+        const timer = setTimeout(() => {
+            sessionStorage.setItem('splash-seen', '1');
+            setSplash(false);
+        }, 1600);
+
+        return () => clearTimeout(timer);
+    }, [splash]);
+
+    // Muncul perlahan saat bagian di-scroll ke layar.
+    useEffect(() => {
+        if (!('IntersectionObserver' in window)) return undefined;
+        const targets = document.querySelectorAll('.home-page > section ~ section > div');
+        const observer = new IntersectionObserver(
+            (entries) => entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    entry.target.classList.add('is-visible');
+                    observer.unobserve(entry.target);
+                }
+            }),
+            { rootMargin: '0px 0px -8% 0px' },
+        );
+        targets.forEach((el) => {
+            el.classList.add('reveal');
+            observer.observe(el);
+        });
+
+        return () => observer.disconnect();
+    }, []);
+
+    const showPhoto = Boolean(profile?.avatar_src) && !photoBroken;
+    const nameParts = (profile?.full_name || 'Achmad Daffa Ihtifazuddin').split(' ');
+    const lastName = nameParts.length > 1 ? nameParts.pop() : '';
+
     const handleContactSubmit = (e) => {
         e.preventDefault();
         post('/contact', {
@@ -80,7 +120,13 @@ export default function Home({ profile, projects = [], skills = [], experiences 
         : skills.filter(s => s.category === selectedSkillCategory);
 
     return (
-        <div className="min-h-screen bg-[#07090E] text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white relative overflow-x-hidden">
+        <div className={`home-page ${splash ? '' : 'is-ready'} min-h-screen bg-[#07090E] text-slate-100 font-sans antialiased selection:bg-indigo-500 selection:text-white relative overflow-x-hidden`}>
+            {splash && (
+                <div className="splash" aria-hidden="true">
+                    <p className="splash-name">{profile?.full_name || 'Achmad Daffa Ihtifazuddin'}</p>
+                    <span className="splash-bar"></span>
+                </div>
+            )}
             <Head>
                 <title>{`${profile?.full_name || 'Achmad Daffa Ihtifazuddin'} - Mechanical & Piping Engineering Portfolio`}</title>
                 <meta name="description" content="Portfolio of Achmad Daffa Ihtifazuddin. Mechanical Engineering Technology student at UGM specializing in Piping Engineering, P&ID, SolidWorks, and ANSYS FEA Simulation." />
@@ -149,61 +195,60 @@ export default function Home({ profile, projects = [], skills = [], experiences 
             </header>
 
             {/* HERO SECTION */}
-            <section className="relative pt-10 pb-16 md:pt-16 px-6">
+            <section className="relative px-6 pt-12 pb-16 md:pt-20">
                 <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-                    {/* Left Column: Bio Details */}
-                    <div className={`space-y-6 ${profile?.avatar_src && !photoBroken ? 'lg:col-span-7' : 'lg:col-span-12'}`}>
-                        <div className="space-y-3">
-                            <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.1]">
-                                {profile?.full_name || 'Achmad Daffa Ihtifazuddin'}
-                            </h1>
-                            <p className="text-lg sm:text-xl font-medium text-indigo-400 tracking-wide">
-                                {profile?.headline || 'Mechanical Engineering Student | Piping Engineering Enthusiast'}
+                    <div className={`space-y-7 ${showPhoto ? 'lg:col-span-7' : 'lg:col-span-12'}`}>
+                        {profile?.location && (
+                            <p className="rise inline-flex items-center gap-2 rounded-full border border-slate-800 bg-[#0D121F] px-4 py-1.5 text-xs text-slate-300">
+                                <MapPin className="w-3.5 h-3.5 text-indigo-400" />
+                                {profile.location}
                             </p>
-                        </div>
+                        )}
 
-                        <p className="text-base text-slate-300 leading-relaxed max-w-2xl">
-                            {profile?.bio_summary || 'Mahasiswa Teknik Mesin Universitas Gadjah Mada semester 5 dengan peminatan Piping Engineering. Mampu membaca dan membuat P&ID, serta berpengalaman menggunakan SolidWorks, AutoCAD, Fusion 360, ANSYS, dan Abaqus untuk desain mekanik, desain manufaktur, dan Finite Element Analysis (FEA). Siap berkontribusi dan terus berkembang melalui program magang.'}
+                        <h1 className="rise rise-1 text-5xl sm:text-6xl lg:text-7xl font-black tracking-tight leading-[1.05] text-white">
+                            {nameParts.join(' ')}{' '}
+                            <span className="bg-gradient-to-r from-indigo-400 to-cyan-300 bg-clip-text text-transparent">{lastName}</span>
+                        </h1>
+
+                        <p className="rise rise-2 text-lg sm:text-xl font-medium text-indigo-300">
+                            {profile?.headline || 'Mechanical Engineering Student | Piping Engineering Enthusiast'}
                         </p>
 
-                        {/* CTA Buttons */}
-                        <div className="flex flex-wrap items-center gap-4 pt-3">
-                            {/* "Lihat CV" Button -> Replaces Drive CAD Portfolio button with Preview & PDF Download */}
-                            <button
-                                onClick={() => setIsCvModalOpen(true)}
-                                className="px-6 py-3.5 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white font-bold text-sm tracking-wide transition shadow-xl shadow-indigo-600/25 flex items-center space-x-2.5 cursor-pointer group"
-                            >
-                                <FileText className="w-4 h-4 group-hover:scale-110 transition-transform" />
-                                <span>Lihat CV</span>
-                            </button>
+                        <p className="rise rise-2 max-w-2xl text-base leading-relaxed text-slate-400">
+                            {profile?.bio_summary}
+                        </p>
 
+                        <div className="rise rise-3 flex flex-wrap items-center gap-3">
                             <a
                                 href="#projects"
-                                className="px-6 py-3.5 rounded-xl bg-[#0D121F] hover:bg-[#131B2E] text-slate-200 border border-slate-700/80 font-semibold text-sm transition flex items-center space-x-2"
+                                className="group inline-flex items-center gap-2 rounded-full bg-indigo-600 px-7 py-3.5 text-sm font-bold text-white shadow-xl shadow-indigo-600/30 transition hover:-translate-y-0.5 hover:bg-indigo-500"
                             >
-                                <span>Lihat Proyek & CAD</span>
-                                <ArrowRight className="w-4 h-4" />
+                                Lihat Proyek
+                                <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                             </a>
-
-                            <a
-                                href="#contact"
-                                className="px-5 py-3.5 rounded-xl bg-[#0D121F]/60 hover:bg-[#131B2E] text-slate-300 border border-slate-800 font-medium text-sm transition flex items-center space-x-2"
+                            <button
+                                onClick={() => setIsCvModalOpen(true)}
+                                className="inline-flex cursor-pointer items-center gap-2 rounded-full border border-slate-700 px-7 py-3.5 text-sm font-semibold text-slate-200 transition hover:-translate-y-0.5 hover:border-indigo-400"
                             >
-                                <Mail className="w-4 h-4 text-indigo-400" />
-                                <span>Kontak</span>
+                                <FileText className="w-4 h-4" />
+                                Lihat CV
+                            </button>
+                            <a href="#contact" className="inline-flex items-center gap-2 px-3 py-3.5 text-sm font-medium text-slate-400 transition hover:text-white">
+                                <Mail className="w-4 h-4" />
+                                Kontak
                             </a>
                         </div>
-
                     </div>
 
-                    {/* Right Column: Foto */}
-                    {profile?.avatar_src && !photoBroken && (
-                        <div className="lg:col-span-5 w-full max-w-sm mx-auto lg:mr-0">
-                            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-slate-800 bg-[#07090E] shadow-2xl shadow-indigo-950/40">
+                    {showPhoto && (
+                        <div className="rise rise-2 lg:col-span-5 relative w-full max-w-sm mx-auto lg:mr-0">
+                            <div className="absolute inset-0 translate-x-4 translate-y-4 rounded-[2rem] border border-indigo-500/40" aria-hidden="true"></div>
+                            <div className="absolute -inset-6 rounded-full bg-indigo-600/20 blur-3xl" aria-hidden="true"></div>
+                            <div className="relative aspect-[4/5] overflow-hidden rounded-[2rem] border border-slate-700 bg-[#07090E]">
                                 <img
                                     src={profile.avatar_src}
                                     alt={`Foto profil ${profile?.full_name || 'Achmad Daffa'}`}
-                                    className="absolute inset-0 w-full h-full object-cover object-center"
+                                    className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 hover:scale-105"
                                     loading="eager"
                                     onError={() => setPhotoBroken(true)}
                                 />
@@ -212,8 +257,22 @@ export default function Home({ profile, projects = [], skills = [], experiences 
                     )}
                 </div>
 
+                {skills.length > 0 && (
+                    <div className="marquee max-w-7xl mx-auto mt-16 border-y border-slate-800/80 py-4" aria-hidden="true">
+                        <div className="marquee-track">
+                            {[0, 1].map((copy) => (
+                                <ul key={copy} className="flex shrink-0 items-center gap-10 pr-10">
+                                    {skills.map((skill) => (
+                                        <li key={skill.id} className="whitespace-nowrap text-sm font-semibold text-slate-500">{skill.name}</li>
+                                    ))}
+                                </ul>
+                            ))}
+                        </div>
+                    </div>
+                )}
+
                 {/* Ringkasan singkat */}
-                <dl className="max-w-7xl mx-auto mt-12 grid grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-2xl border border-slate-800 bg-slate-800">
+                <dl className="max-w-7xl mx-auto mt-8 grid grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-2xl border border-slate-800 bg-slate-800">
                     {[
                         ['Fokus', profile?.focus_area || 'Piping Engineering', 'ASME & API Standard'],
                         ['CAD & Tools', `${skills.filter(s => s.category === 'Design & CAD').length || 3}+ CAD`, 'SolidWorks & AutoCAD'],

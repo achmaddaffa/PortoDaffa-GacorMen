@@ -103,7 +103,7 @@ export default function ProfileSetting({ profile }) {
                     </div>
                 </div>
 
-                <form onSubmit={handleSubmit} className="space-y-6">
+                <form onSubmit={handleSubmit} className="space-y-6 pb-20">
                     {/* Primary Info Card */}
                     <div id="identitas" className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 scroll-mt-4 space-y-5">
                         <div className="flex items-center space-x-2 text-cyan-400 font-semibold text-sm pb-2 border-b border-slate-800">
@@ -471,11 +471,11 @@ export default function ProfileSetting({ profile }) {
                         </div>
                     </div>
 
-                    <div className="flex justify-end pt-2">
+                    <div className="fixed bottom-5 right-5 z-30">
                         <button
                             type="submit"
                             disabled={processing}
-                            className="px-6 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm flex items-center space-x-2 transition shadow-lg shadow-cyan-500/25 disabled:opacity-50"
+                            className="px-6 py-3 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold text-sm flex items-center space-x-2 transition shadow-xl shadow-black/50 disabled:opacity-50"
                         >
                             <Save className="w-4 h-4" />
                             <span>{processing ? 'Menyimpan...' : 'Simpan Perubahan'}</span>
