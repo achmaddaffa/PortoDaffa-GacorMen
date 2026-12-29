@@ -21,8 +21,7 @@ import {
     Star, 
     ChevronRight, 
     Menu, 
-    X, 
-    ShieldCheck, 
+    X,  
     FileText, 
     Eye,
     Printer,
@@ -150,10 +149,10 @@ export default function Home({ profile, projects = [], skills = [], experiences 
             </header>
 
             {/* HERO SECTION */}
-            <section className="relative pt-12 pb-20 md:pt-20 md:pb-32 px-6">
+            <section className="relative pt-10 pb-16 md:pt-16 px-6">
                 <div className="max-w-7xl mx-auto grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
                     {/* Left Column: Bio Details */}
-                    <div className="lg:col-span-7 space-y-6">
+                    <div className={`space-y-6 ${profile?.avatar_src && !photoBroken ? 'lg:col-span-7' : 'lg:col-span-12'}`}>
                         <div className="space-y-3">
                             <h1 className="text-4xl sm:text-5xl lg:text-6xl font-black text-white tracking-tight leading-[1.1]">
                                 {profile?.full_name || 'Achmad Daffa Ihtifazuddin'}
@@ -197,93 +196,37 @@ export default function Home({ profile, projects = [], skills = [], experiences 
 
                     </div>
 
-                    {/* Right Column: Blueprint CAD Bento Card */}
-                    <div className="lg:col-span-5 relative">
-                        <div className="relative rounded-3xl glass-card border border-indigo-500/20 p-6 md:p-8 space-y-6 shadow-2xl overflow-hidden group">
-                            {/* Ambient Top Glow */}
-                            <div className="absolute -top-20 -right-20 w-44 h-44 bg-indigo-500/15 rounded-full blur-3xl pointer-events-none"></div>
-
-                            {/* Blueprint Card Header */}
-                            <div className="flex items-center justify-between pb-4 border-b border-slate-800">
-                                <div className="flex items-center space-x-3">
-                                    <div className="w-3 h-3 rounded-full bg-rose-500/80"></div>
-                                    <div className="w-3 h-3 rounded-full bg-amber-500/80"></div>
-                                    <div className="w-3 h-3 rounded-full bg-emerald-500/80"></div>
-                                    <span className="text-xs font-mono text-slate-400 pl-2">UGM-ENG-SYS-05</span>
-                                </div>
-                                <span className="text-[11px] font-mono font-bold text-indigo-400 bg-indigo-500/10 px-2.5 py-0.5 rounded border border-indigo-500/20">
-                                    VERIFIED TECH
-                                </span>
-                            </div>
-
-                            {/* Profile Photo Frame */}
-                            {profile?.avatar_src && !photoBroken && (
-                                <div className="relative rounded-2xl overflow-hidden border border-slate-700/80 bg-[#07090E] group/photo">
-                                    <div className="relative aspect-[4/5] sm:aspect-[5/6] overflow-hidden">
-                                        <img
-                                            src={profile.avatar_src}
-                                            alt={`Foto profil ${profile?.full_name || 'Achmad Daffa'}`}
-                                            className="absolute inset-0 w-full h-full object-cover object-center transition-transform duration-700 group-hover/photo:scale-[1.04]"
-                                            loading="eager"
-                                            onError={() => setPhotoBroken(true)}
-                                        />
-                                        {/* Corner ticks - 4 sudut simetris */}
-                                        <span className="absolute top-3 left-3 w-6 h-6 border-t-2 border-l-2 border-indigo-400/70 rounded-tl"></span>
-                                        <span className="absolute top-3 right-3 w-6 h-6 border-t-2 border-r-2 border-indigo-400/70 rounded-tr"></span>
-                                        <span className="absolute bottom-3 left-3 w-6 h-6 border-b-2 border-l-2 border-indigo-400/70 rounded-bl"></span>
-                                        <span className="absolute bottom-3 right-3 w-6 h-6 border-b-2 border-r-2 border-indigo-400/70 rounded-br"></span>
-                                    </div>
-                                </div>
-                            )}
-
-                            {/* Engineering Schematic Highlight */}
-                            <div className="p-4 rounded-2xl bg-[#07090E]/80 border border-slate-800 space-y-3">
-                                <div className="flex items-center justify-between text-xs font-mono text-slate-400">
-                                    <span>FOCUS DISCIPLINE</span>
-                                    <span className="text-indigo-400 font-bold">OIL & GAS SPEC</span>
-                                </div>
-                                <div className="text-lg font-bold text-white tracking-wide">
-                                    {profile?.focus_area || 'Piping Engineering & P&ID Design'}
-                                </div>
-                                <p className="text-xs text-slate-400 leading-relaxed line-clamp-3">
-                                    {profile?.bio_summary || 'Spesialisasi dalam perutean pipa proses, standardisasi diagram alir P&ID, simulasi tegangan elemen hingga (FEA), dan pemodelan CAD parametrik 3D.'}
-                                </p>
-                            </div>
-
-                            {/* Key Performance Indicators */}
-                            <div className="grid grid-cols-2 gap-3 font-mono">
-                                <div className="p-3.5 rounded-xl bg-[#0D121F]/80 border border-slate-800/80">
-                                    <span className="text-[10px] text-slate-400 block uppercase">CAD & Tools</span>
-                                    <span className="text-xl font-extrabold text-indigo-300">{skills.filter(s => s.category === 'Design & CAD').length || 3}+ CAD</span>
-                                    <span className="text-[10px] text-slate-500 block truncate">SolidWorks & AutoCAD</span>
-                                </div>
-                                <div className="p-3.5 rounded-xl bg-[#0D121F]/80 border border-slate-800/80">
-                                    <span className="text-[10px] text-slate-400 block uppercase">FEA Analysis</span>
-                                    <span className="text-xl font-extrabold text-blue-300">{skills.filter(s => s.category === 'Analysis & Simulation').length || 3}+ FEA</span>
-                                    <span className="text-[10px] text-slate-500 block truncate">ANSYS & Abaqus</span>
-                                </div>
-                                <div className="p-3.5 rounded-xl bg-[#0D121F]/80 border border-slate-800/80">
-                                    <span className="text-[10px] text-slate-400 block uppercase">Institution</span>
-                                    <span className="text-xl font-extrabold text-emerald-300 truncate block">UGM</span>
-                                    <span className="text-[10px] text-slate-500 block truncate">IPK 3.32 / 4.00</span>
-                                </div>
-                                <div className="p-3.5 rounded-xl bg-[#0D121F]/80 border border-slate-800/80">
-                                    <span className="text-[10px] text-slate-400 block uppercase">Industry Target</span>
-                                    <span className="text-xl font-extrabold text-white truncate block">Oil & Gas</span>
-                                    <span className="text-[10px] text-slate-500 block truncate">Internship Ready</span>
-                                </div>
-                            </div>
-
-                            {/* Bottom Blueprint Footer */}
-                            <div className="pt-2 flex items-center text-[11px] font-mono text-slate-400">
-                                <span className="flex items-center space-x-1.5">
-                                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-400" />
-                                    <span>ASME & API Standard Driven</span>
-                                </span>
+                    {/* Right Column: Foto */}
+                    {profile?.avatar_src && !photoBroken && (
+                        <div className="lg:col-span-5 w-full max-w-sm mx-auto lg:mr-0">
+                            <div className="relative aspect-[4/5] overflow-hidden rounded-3xl border border-slate-800 bg-[#07090E] shadow-2xl shadow-indigo-950/40">
+                                <img
+                                    src={profile.avatar_src}
+                                    alt={`Foto profil ${profile?.full_name || 'Achmad Daffa'}`}
+                                    className="absolute inset-0 w-full h-full object-cover object-center"
+                                    loading="eager"
+                                    onError={() => setPhotoBroken(true)}
+                                />
                             </div>
                         </div>
-                    </div>
+                    )}
                 </div>
+
+                {/* Ringkasan singkat */}
+                <dl className="max-w-7xl mx-auto mt-12 grid grid-cols-2 lg:grid-cols-4 gap-px overflow-hidden rounded-2xl border border-slate-800 bg-slate-800">
+                    {[
+                        ['Fokus', profile?.focus_area || 'Piping Engineering', 'ASME & API Standard'],
+                        ['CAD & Tools', `${skills.filter(s => s.category === 'Design & CAD').length || 3}+ CAD`, 'SolidWorks & AutoCAD'],
+                        ['FEA Analysis', `${skills.filter(s => s.category === 'Analysis & Simulation').length || 3}+ FEA`, 'ANSYS & Abaqus'],
+                        ['UGM', 'IPK 3.32 / 4.00', 'Target: Oil & Gas'],
+                    ].map(([label, value, note]) => (
+                        <div key={label} className="bg-[#0D121F] p-5">
+                            <dt className="text-xs text-slate-400">{label}</dt>
+                            <dd className="mt-1 text-lg font-bold text-white">{value}</dd>
+                            <dd className="text-xs text-slate-500">{note}</dd>
+                        </div>
+                    ))}
+                </dl>
             </section>
 
             {/* ABOUT ME SECTION */}

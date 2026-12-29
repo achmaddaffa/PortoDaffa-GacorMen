@@ -1,4 +1,4 @@
-import React, { useRef, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { Head, useForm } from '@inertiajs/react';
 import AdminLayout from '@/Layouts/AdminLayout';
 import { Save, UserCheck, GraduationCap, MapPin, Mail, Phone, Link2, Target, Briefcase, Upload, Trash2, ImageIcon, FileText, ExternalLink } from 'lucide-react';
@@ -75,6 +75,11 @@ export default function ProfileSetting({ profile }) {
         cvStatus = 'Memakai CV hasil unggahan.';
     }
 
+    useEffect(() => {
+        const id = window.location.hash.slice(1);
+        if (id) document.getElementById(id)?.scrollIntoView();
+    }, []);
+
     const handleSubmit = (e) => {
         e.preventDefault();
         post('/admin/profile-setting', {
@@ -100,7 +105,7 @@ export default function ProfileSetting({ profile }) {
 
                 <form onSubmit={handleSubmit} className="space-y-6">
                     {/* Primary Info Card */}
-                    <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 space-y-5">
+                    <div id="identitas" className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 scroll-mt-4 space-y-5">
                         <div className="flex items-center space-x-2 text-cyan-400 font-semibold text-sm pb-2 border-b border-slate-800">
                             <UserCheck className="w-4 h-4" />
                             <span>Identitas Utama & Tagline</span>
@@ -145,7 +150,7 @@ export default function ProfileSetting({ profile }) {
 
                         {/* Foto Profil — upload file */}
                         <div>
-                            <label className="block text-xs font-medium text-slate-300 mb-2">Foto Profil</label>
+                            <label id="foto" className="block text-xs font-medium text-slate-300 mb-2">Foto Profil</label>
                             <div
                                 className={`flex flex-col sm:flex-row gap-4 p-4 rounded-2xl bg-slate-950 border transition ${dragging ? 'border-cyan-400/70 bg-cyan-500/5' : 'border-slate-700'}`}
                                 onDragOver={(e) => { e.preventDefault(); setDragging(true); }}
@@ -228,7 +233,7 @@ export default function ProfileSetting({ profile }) {
                     </div>
 
                     {/* CV — upload PDF */}
-                    <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 space-y-5">
+                    <div id="cv" className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 scroll-mt-4 space-y-5">
                         <div className="flex items-center space-x-2 text-cyan-400 font-semibold text-sm pb-2 border-b border-slate-800">
                             <FileText className="w-4 h-4" />
                             <span>Dokumen CV (PDF)</span>
@@ -245,6 +250,12 @@ export default function ProfileSetting({ profile }) {
                             }}
                         >
                             <p className="text-xs text-slate-200 break-all">{cvStatus}</p>
+                            <iframe
+                                key={profile?.resume_path ?? 'default'}
+                                src={`/cv/file?v=${encodeURIComponent(profile?.resume_path ?? '')}#view=FitH`}
+                                title="Preview CV aktif"
+                                className="w-full h-[32rem] rounded-xl border border-slate-700 bg-slate-900"
+                            />
                             <input
                                 ref={cvInput}
                                 type="file"
@@ -292,7 +303,7 @@ export default function ProfileSetting({ profile }) {
                     </div>
 
                     {/* Academic & Focus Details */}
-                    <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 space-y-5">
+                    <div id="pendidikan" className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 scroll-mt-4 space-y-5">
                         <div className="flex items-center space-x-2 text-cyan-400 font-semibold text-sm pb-2 border-b border-slate-800">
                             <GraduationCap className="w-4 h-4" />
                             <span>Pendidikan & Fokus Keteknikan (UGM)</span>
@@ -357,7 +368,7 @@ export default function ProfileSetting({ profile }) {
                     </div>
 
                     {/* Goals & Aspirations */}
-                    <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 space-y-5">
+                    <div id="tujuan" className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 scroll-mt-4 space-y-5">
                         <div className="flex items-center space-x-2 text-cyan-400 font-semibold text-sm pb-2 border-b border-slate-800">
                             <Target className="w-4 h-4" />
                             <span>Goals & Aspirations (Cita-cita & Komitmen)</span>
@@ -385,7 +396,7 @@ export default function ProfileSetting({ profile }) {
                     </div>
 
                     {/* Contact & Social Links */}
-                    <div className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 space-y-5">
+                    <div id="kontak" className="bg-slate-900/80 border border-slate-800 rounded-2xl p-6 scroll-mt-4 space-y-5">
                         <div className="flex items-center space-x-2 text-cyan-400 font-semibold text-sm pb-2 border-b border-slate-800">
                             <Link2 className="w-4 h-4" />
                             <span>Kontak & Tautan Eksternal</span>

@@ -19,8 +19,7 @@ class DashboardController extends Controller
         $totalSkills = Skill::count();
         $totalExperiences = Experience::count();
         $unreadMessagesCount = ContactMessage::where('is_read', false)->count();
-        $recentMessages = ContactMessage::latest()->take(5)->get();
-        $recentProjects = Project::latest()->take(4)->get();
+        $recentMessages = ContactMessage::latest()->take(3)->get();
 
         return Inertia::render('Admin/Dashboard', [
             'profile' => $profile,
@@ -31,7 +30,6 @@ class DashboardController extends Controller
                 'unreadMessagesCount' => $unreadMessagesCount,
             ],
             'recentMessages' => $recentMessages,
-            'recentProjects' => $recentProjects,
         ]);
     }
 }
